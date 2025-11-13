@@ -1,0 +1,32 @@
+export const answers = [
+  {
+    id: 1,
+    questionId: 1,
+    userId: 2,
+    body: "Here are some key React performance optimization techniques:\n\n1. Use React.memo() for component memoization\n2. Implement useCallback for function memoization\n3. Use useMemo for expensive calculations\n4. Virtual scrolling for long lists\n5. Code-splitting with React.lazy()\n6. Proper key usage in lists\n7. Debouncing and throttling event handlers\n\nExample of React.memo usage:\n\`\`\`jsx\nconst MyComponent = React.memo(({ data }) => {\n  return <div>{data}</div>\n});\n\`\`\`",
+    votes: 45,
+    isAccepted: true,
+    createdAt: "2025-10-15T09:30:00Z",
+    updatedAt: "2025-10-15T09:30:00Z",
+  },
+  {
+    id: 2,
+    questionId: 2,
+    userId: 3,
+    body: "For JWT authentication in MERN stack:\n\n1. Use httpOnly cookies for refresh tokens\n2. Store access tokens in memory\n3. Implement token rotation\n4. Use secure headers\n\nHere's a basic example:\n\`\`\`javascript\n// Backend middleware\nconst auth = async (req, res, next) => {\n  try {\n    const token = req.headers.authorization?.split(' ')[1];\n    if (!token) throw new Error('No token');\n    const decoded = jwt.verify(token, process.env.JWT_SECRET);\n    req.user = decoded;\n    next();\n  } catch (err) {\n    res.status(401).json({ message: 'Authentication failed' });\n  }\n};\n\`\`\`",
+    votes: 32,
+    isAccepted: true,
+    createdAt: "2025-10-14T16:20:00Z",
+    updatedAt: "2025-10-14T16:20:00Z",
+  },
+  {
+    id: 3,
+    questionId: 3,
+    userId: 4,
+    body: "The key differences between useMemo and useCallback:\n\n**useCallback:**\n- Memoizes functions\n- Prevents unnecessary re-creation of function references\n- Useful for optimizing child component re-renders\n\n**useMemo:**\n- Memoizes values\n- Prevents expensive recalculations\n- Useful for complex computations\n\nExample:\n\`\`\`jsx\n// useCallback example\nconst handleClick = useCallback(() => {\n  console.log(count);\n}, [count]);\n\n// useMemo example\nconst expensiveValue = useMemo(() => {\n  return computeExpensiveValue(count);\n}, [count]);\n\`\`\`",
+    votes: 28,
+    isAccepted: false,
+    createdAt: "2025-10-13T12:45:00Z",
+    updatedAt: "2025-10-13T12:45:00Z",
+  },
+];
