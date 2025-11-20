@@ -7,13 +7,20 @@ import Ask from './pages/Ask';
 import Question from './pages/Question';
 import Tags from './pages/Tags';
 import Spinner from './components/Spinner';
+import Layout from './components/Layout'; // ✅ Import Layout
+import Navbar from './components/Navbar'; // ✅ Optional if you want navbar on all pages
 
-// Add Suspense lazy loading for better performance
+// Lazy load heavy pages for performance
 const Profile = React.lazy(() => import('./pages/Profile'));
 
 function App() {
+  const isAuthenticated = Boolean(localStorage.getItem('accessToken'));
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#0A2328]">
+      {/* Optional Navbar (kept above Layout so it stays fixed on top) */}
+      <Navbar />
+
+      {/* Suspense for lazy loading fallback */}
       <Suspense
         fallback={
           <div className="flex items-center justify-center min-h-screen">
@@ -21,20 +28,43 @@ function App() {
           </div>
         }
       >
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+        {/* ✅ Wrap all routes inside Layout */}
+        <Layout>
+          <Routes>
+            {/* Public Routes */}
+            <Route
+              path="/"
+              element={isAuthenticated ? <Home /> : <Navigate to="/login" replace />}
+            />
+            <Route
+              path="/login"
+              element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />}
+            />
+            <Route
+              path="/register"
+              element={!isAuthenticated ? <Register /> : <Navigate to="/" replace />}
+            />
 
-          {/* Protected Routes */}
-          <Route path="/ask" element={<Ask />} />
-          <Route path="/questions/:id" element={<Question />} />
-          <Route path="/profile/:id" element={<Profile />} />
-          <Route path="/tags" element={<Tags />} />
-          <Route path="/questions/tagged/:tag" element={<Home />} />
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
+            {/* Protected Routes */}
+            <Route path="/ask" element={isAuthenticated ? <Ask /> : <Navigate to="/login" />} />
+            <Route
+              path="/questions/:id"
+              element={isAuthenticated ? <Question /> : <Navigate to="/login" />}
+            />
+            <Route
+              path="/profile/:id"
+              element={isAuthenticated ? <Profile /> : <Navigate to="/login" />}
+            />
+            <Route path="/tags" element={isAuthenticated ? <Tags /> : <Navigate to="/login" />} />
+            <Route
+              path="/questions/tagged/:tag"
+              element={isAuthenticated ? <Home /> : <Navigate to="/login" />}
+            />
+
+            {/* Catch-all redirect */}
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </Layout>
       </Suspense>
     </div>
   );

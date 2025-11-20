@@ -5,7 +5,8 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true },
-    password: { type: String, required: true },
+    password: { type: String },
+    googleId: { type: String },
     bio: { type: String },
     role: {
       type: String,
@@ -20,8 +21,16 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+userSchema.pre("validate", function (next) {
+  // require either password or googleId
+  if (!this.password && !this.googleId) {
+    return next(new Error("Password or Google ID is required"));
+  }
+  next();
+});
+
 userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+  if (!this.isModified("password") || !this.password) return next();
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
   next();

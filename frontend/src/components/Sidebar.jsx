@@ -1,19 +1,19 @@
-import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
 export default function Sidebar() {
   const location = useLocation();
 
   const navItems = [
-    { label: "Home", path: "/", icon: "home" },
-    { label: "Following", path: "/following", icon: "users" },
-    { label: "My Questions", path: "/my-questions", icon: "message-square" },
-    { label: "Tags", path: "/tags", icon: "tag" },
+    { label: 'Home', path: '/', icon: 'home' },
+    { label: 'Following', path: '/following', icon: 'users' },
+    { label: 'My Questions', path: '/my-questions', icon: 'message-square' },
+    { label: 'Tags', path: '/tags', icon: 'tag' },
   ];
 
   const renderIcon = (name) => {
     switch (name) {
-      case "home":
+      case 'home':
         return (
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -30,7 +30,7 @@ export default function Sidebar() {
             />
           </svg>
         );
-      case "users":
+      case 'users':
         return (
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -47,7 +47,7 @@ export default function Sidebar() {
             />
           </svg>
         );
-      case "message-square":
+      case 'message-square':
         return (
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -64,7 +64,7 @@ export default function Sidebar() {
             />
           </svg>
         );
-      case "tag":
+      case 'tag':
         return (
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -85,7 +85,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 bg-white border-r px-4 py-6 overflow-y-auto hidden md:block">
+    <aside className="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 bg-askit-cream border-r border-askit-dark-cream px-4 py-6 overflow-y-auto hidden md:block shadow-subtle">
       <nav className="space-y-1">
         {navItems.map((item) => (
           <Link
@@ -93,8 +93,8 @@ export default function Sidebar() {
             to={item.path}
             className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-colors ${
               location.pathname === item.path
-                ? "bg-blue-50 text-blue-600"
-                : "text-gray-700 hover:bg-gray-50"
+                ? 'bg-askit-red text-white shadow-md'
+                : 'text-askit-text hover:bg-askit-dark-cream'
             }`}
           >
             {renderIcon(item.icon)}
@@ -105,13 +105,13 @@ export default function Sidebar() {
 
       {/* Trending Tags Section */}
       <div className="mt-8">
-        <h3 className="font-semibold text-gray-900 px-4 mb-4">Trending Tags</h3>
+        <h3 className="font-semibold text-askit-text px-4 mb-4">Trending Tags</h3>
         <div className="space-y-2">
-          {["React", "JavaScript", "Node.js", "MongoDB"].map((tag) => (
+          {['React', 'JavaScript', 'Node.js', 'MongoDB'].map((tag) => (
             <Link
               key={tag}
               to={`/tags/${tag}`}
-              className="block px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg"
+              className="block px-4 py-2 text-sm text-askit-light-text hover:bg-askit-dark-cream rounded-xl"
             >
               #{tag}
             </Link>

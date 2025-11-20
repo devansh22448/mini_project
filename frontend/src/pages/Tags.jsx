@@ -1,40 +1,79 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { tags as mockTags } from "../data/tags";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { tags as mockTags } from '../data/tags';
 
 export default function Tags() {
   return (
-    <div className="max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Popular Tags</h1>
+    <div className="max-w-6xl mx-auto px-6 py-10">
+      {/* Page Title */}
+      <div className="mb-8 text-center">
+        <h1 className="text-3xl font-bold text-askit-red mb-2">Popular Tags</h1>
+        <p className="text-askit-light-text">
+          Explore trending topics and connect with people discussing what matters to you.
+        </p>
+      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Tag Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {mockTags.map((tag) => (
           <div
             key={tag.id}
-            className="border rounded-lg p-4 hover:shadow-md transition-shadow"
+            className="bg-askit-cream border border-askit-dark-cream rounded-2xl p-6 shadow-subtle hover:shadow-lg hover:scale-[1.02] transition-all duration-300"
           >
-            <div className="flex items-center mb-2">
-              <span className="text-2xl mr-2">{tag.icon}</span>
-              <h2 className="text-xl font-semibold">
+            {/* Header with Icon and Name */}
+            <div className="flex items-center mb-3">
+              <div className="w-10 h-10 bg-askit-dark-cream text-askit-red rounded-xl flex items-center justify-center text-2xl font-bold shadow-inner mr-3">
+                {tag.icon}
+              </div>
+              <h2 className="text-xl font-semibold text-askit-text">
                 <Link
                   to={`/questions/tagged/${tag.name}`}
-                  className="text-blue-600 hover:text-blue-800"
+                  className="hover:text-askit-red transition-colors"
                 >
-                  {tag.name}
+                  #{tag.name}
                 </Link>
               </h2>
             </div>
 
-            <p className="text-gray-600 mb-4">{tag.description}</p>
+            {/* Description */}
+            <p className="text-askit-light-text text-sm leading-relaxed mb-4">{tag.description}</p>
 
-            <div className="flex items-center text-sm text-gray-500">
-              <div className="mr-4">
-                <span className="font-medium">{tag.questionsCount}</span>{" "}
-                questions
+            {/* Stats */}
+            <div className="flex justify-between text-sm text-askit-text">
+              <div className="flex items-center space-x-1">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 text-askit-red"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 8h18M3 16h18"
+                  />
+                </svg>
+                <span>{tag.questionsCount} questions</span>
               </div>
-              <div>
-                <span className="font-medium">{tag.followersCount}</span>{" "}
-                followers
+
+              <div className="flex items-center space-x-1">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 text-askit-red"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span>{tag.followersCount} followers</span>
               </div>
             </div>
           </div>

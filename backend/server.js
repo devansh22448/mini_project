@@ -5,6 +5,8 @@ const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const { connectDB, closeDB } = require('./config/db');
+const passport = require('passport');
+const { initPassport } = require('./config/passport');
 
 const authRoutes = require('./routes/authRoutes');
 const questionRoutes = require('./routes/questionRoutes');
@@ -38,6 +40,8 @@ try {
 app.use(cors({ origin: process.env.FRONTEND_URL || '*' }));
 app.use(express.json({ limit: '5mb' }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+initPassport();
+app.use(passport.initialize());
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -47,6 +51,34 @@ app.use(limiter);
 
 // Routes
 app.use('/api/auth', authRoutes);
+// Google OAuth endpoints
+app.get('/api/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+app.get(
+  '/api/auth/google/callback',
+  passport.authenticate('google', { session: false, failureRedirect: '/login' }),
+  async (req, res) => {
+    try {
+      const { generateAccessToken, generateRefreshToken } = require('./utils/generateToken');
+      const user = req.user;
+      const accessToken = generateAccessToken({ id: user._id, role: user.role });
+      const refreshToken = generateRefreshToken({ id: user._id });
+      user.refreshToken = refreshToken;
+      await user.save();
+      // Redirect back to frontend with tokens as query params if FRONTEND_URL defined
+      const frontend = process.env.FRONTEND_URL || null;
+      if (frontend) {
+        const url = new URL(frontend);
+        url.searchParams.set('accessToken', accessToken);
+        url.searchParams.set('refreshToken', refreshToken);
+        url.searchParams.set('userId', String(user._id));
+        return res.redirect(url.toString());
+      }
+      res.json({ user: { id: user._id, name: user.name, email: user.email }, accessToken, refreshToken });
+    } catch (e) {
+      res.status(500).json({ message: 'OAuth processing failed' });
+    }
+  }
+);
 app.use('/api/questions', questionRoutes);
 app.use('/api', answerRoutes);
 app.use('/api', commentRoutes);
