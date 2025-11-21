@@ -1,8 +1,27 @@
 import React from 'react';
 import { X } from 'lucide-react';
-import { questions } from '../data/questions';
+import { useEffect, useState } from 'react';
+import api from '../services/api';
 
 export default function TrendingPanel({ open, onClose }) {
+  const [items, setItems] = useState([]);
+  useEffect(() => {
+    if (!open) return;
+    let cancel = false;
+    api
+      .get('/questions')
+      .then((res) => {
+        if (cancel) return;
+        const qs = Array.isArray(res.data.questions) ? res.data.questions : [];
+        const sorted = qs.slice().sort((a, b) => (Array.isArray(b.upvotes) ? b.upvotes.length : 0) - (Array.isArray(a.upvotes) ? a.upvotes.length : 0));
+        setItems(sorted.slice(0, 15));
+      })
+      .catch(() => {})
+      .finally(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [open]);
   return (
     <div className={`fixed inset-0 z-40 ${open ? 'pointer-events-auto' : 'pointer-events-none'}`}>
       {/* Backdrop */}
@@ -21,14 +40,10 @@ export default function TrendingPanel({ open, onClose }) {
           </button>
         </div>
         <div className="p-4 space-y-4 overflow-y-auto h-full">
-          {questions
-            .slice()
-            .sort((a, b) => (b.votes + b.viewCount) - (a.votes + a.viewCount))
-            .slice(0, 15)
-            .map((q) => (
+          {items.map((q) => (
               <div key={q.id || q._id} className="p-3 rounded-lg border border-askit-dark-cream hover:border-askit-red transition-colors">
                 <div className="text-sm font-medium text-askit-text">{q.title}</div>
-                <div className="mt-1 text-xs text-askit-light-text">{q.votes} votes · {q.viewCount} views</div>
+                <div className="mt-1 text-xs text-askit-light-text">{Array.isArray(q.upvotes) ? q.upvotes.length : 0} votes</div>
               </div>
             ))}
         </div>

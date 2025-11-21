@@ -56,6 +56,18 @@ exports.listForQuestion = async (req, res, next) => {
   }
 };
 
+exports.listForUser = async (req, res, next) => {
+  try {
+    const userId = req.params.id;
+    const answers = await Answer.find({ author: userId, isDeleted: false })
+      .populate("question", "title")
+      .sort({ createdAt: -1 });
+    res.json({ answers });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.update = async (req, res, next) => {
   try {
     const answer = await Answer.findById(req.params.id);

@@ -9,6 +9,10 @@ import Tags from './pages/Tags';
 import Spinner from './components/Spinner';
 import Layout from './components/Layout'; // ✅ Import Layout
 import Navbar from './components/Navbar'; // ✅ Optional if you want navbar on all pages
+import About from './pages/About';
+import Contact from './pages/Contact';
+import Following from './pages/Following';
+import MyQuestions from './pages/MyQuestions';
 
 // Lazy load heavy pages for performance
 const Profile = React.lazy(() => import('./pages/Profile'));
@@ -32,8 +36,9 @@ function App() {
         <Layout>
           <Routes>
             {/* Public Routes */}
+            <Route path="/" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} />
             <Route
-              path="/"
+              path="/home"
               element={isAuthenticated ? <Home /> : <Navigate to="/login" replace />}
             />
             <Route
@@ -51,6 +56,8 @@ function App() {
               path="/questions/:id"
               element={isAuthenticated ? <Question /> : <Navigate to="/login" />}
             />
+            <Route path="/following" element={isAuthenticated ? <Following /> : <Navigate to="/login" />} />
+            <Route path="/my-questions" element={isAuthenticated ? <MyQuestions /> : <Navigate to="/login" />} />
             <Route
               path="/profile/:id"
               element={isAuthenticated ? <Profile /> : <Navigate to="/login" />}
@@ -60,6 +67,8 @@ function App() {
               path="/questions/tagged/:tag"
               element={isAuthenticated ? <Home /> : <Navigate to="/login" />}
             />
+            <Route path="/about" element={isAuthenticated ? <About /> : <Navigate to="/login" />} />
+            <Route path="/contact" element={isAuthenticated ? <Contact /> : <Navigate to="/login" />} />
 
             {/* Catch-all redirect */}
             <Route path="*" element={<Navigate to="/" />} />

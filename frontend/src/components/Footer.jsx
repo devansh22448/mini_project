@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-10">
           {/* Brand Section */}
           <div>
-            <h3 className="text-3xl font-bold text-[#D9534F] tracking-tight">AskIt</h3>
+            <h3 className="text-3xl font-bold text-[#e86c5d] tracking-tight">AskIt</h3>
             <p className="mt-2 text-sm text-[#6B6B6B] max-w-xs">
               A modern space for sharing knowledge, asking questions, and discovering insights.
             </p>
@@ -24,7 +24,7 @@ export default function Footer() {
                   className="w-full px-3 py-2 bg-white text-[#2B2B2B] focus:outline-none focus:ring-2 focus:ring-[#D9534F] border border-[#E6E0D8]"
                   placeholder="Search topics..."
                 />
-                <button className="bg-[#D9534F] hover:bg-[#C13E3B] text-white px-4 transition-colors font-medium">
+                <button className="bg-[#e86c5d] hover:bg-[#d15648] text-white px-4 transition-colors font-medium">
                   Search
                 </button>
               </div>
@@ -40,7 +40,7 @@ export default function Footer() {
                   className="w-full px-3 py-2 bg-white text-[#2B2B2B] focus:outline-none focus:ring-2 focus:ring-[#D9534F] border border-[#E6E0D8]"
                   placeholder="Your email..."
                 />
-                <button className="bg-[#D9534F] hover:bg-[#C13E3B] text-white px-4 transition-colors font-medium">
+                <button className="bg-[#e86c5d] hover:bg-[#d15648] text-white px-4 transition-colors font-medium">
                   Join
                 </button>
               </div>
@@ -57,7 +57,7 @@ export default function Footer() {
                 <a
                   key={link}
                   href="#"
-                  className="hover:text-[#D9534F] transition-colors duration-200"
+                  className="hover:text-[#e86c5d] transition-colors duration-200"
                 >
                   {link}
                 </a>
@@ -67,7 +67,7 @@ export default function Footer() {
             {/* Copyright */}
             <div className="text-sm text-[#6B6B6B] text-center">
               © {new Date().getFullYear()}{' '}
-              <span className="text-[#D9534F] font-semibold">AskIt</span> — Built for curious minds.
+              <span className="text-[#e86c5d] font-semibold">AskIt</span> — Built for curious minds.
             </div>
           </div>
         </div>

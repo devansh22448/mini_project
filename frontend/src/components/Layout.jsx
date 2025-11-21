@@ -1,10 +1,10 @@
-import React from 'react';
-import { useLocation } from 'react-router-dom';
-import Footer from './Footer';
+import React from "react";
+import { useLocation } from "react-router-dom";
+import Footer from "./Footer";
 
 export default function Layout({ children }) {
   const { pathname } = useLocation();
-  const hideFooter = pathname === '/login' || pathname === '/register';
+  const hideFooter = pathname === "/login" || pathname === "/register";
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#2B2B2B] flex flex-col">
       {/* Main content area */}

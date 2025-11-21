@@ -9,6 +9,7 @@ export default function Navbar() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [typingTimer, setTypingTimer] = useState(null);
   const navigate = useNavigate();
 
   const handleSearch = () => {
@@ -76,7 +77,15 @@ export default function Navbar() {
               placeholder="Search AskIt..."
               className="w-full pl-8 pr-2 py-1 bg-transparent text-gray-700 text-sm placeholder-gray-400 focus:outline-none"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSearch(val);
+                if (typingTimer) clearTimeout(typingTimer);
+                setTypingTimer(setTimeout(() => {
+                  if (val.trim()) navigate(`/?q=${encodeURIComponent(val.trim())}`);
+                  else navigate(`/`);
+                }, 250));
+              }}
               onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
             />
           </div>

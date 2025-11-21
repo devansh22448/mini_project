@@ -63,6 +63,14 @@ export default function Ask() {
                 onChange={setBody}
                 placeholder="Explain your question in detail..."
                 className="rounded-xl"
+                modules={{
+                  toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ 'header': [1, 2, 3, false] }],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['clean'],
+                  ],
+                }}
               />
             </div>
           </div>

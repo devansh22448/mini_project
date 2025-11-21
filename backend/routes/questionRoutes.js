@@ -9,7 +9,10 @@ router.get("/", async (req, res, next) => {
     const { q, tag } = req.query;
     let filter = { isDeleted: false };
     if (tag) filter.tags = tag;
-    if (q) filter.$text = { $search: q };
+    if (q) {
+      const rx = new RegExp(q, "i");
+      filter.$or = [{ title: rx }, { body: rx }, { tags: rx }];
+    }
     const questions = await Question.find(filter)
       .populate("author", "name avatar")
       .sort({ createdAt: -1 })
@@ -45,6 +48,22 @@ router.post("/", protect, async (req, res, next) => {
       author: req.user.id,
     });
     res.status(201).json({ question });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/questions/:id (author or admin)
+router.delete("/:id", protect, async (req, res, next) => {
+  try {
+    const q = await Question.findById(req.params.id);
+    if (!q) return res.status(404).json({ message: "Not found" });
+    const isAuthor = String(q.author) === String(req.user.id);
+    const isAdmin = req.user.role === "admin";
+    if (!isAuthor && !isAdmin) return res.status(403).json({ message: "Forbidden" });
+    q.isDeleted = true;
+    await q.save();
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }

@@ -12,10 +12,12 @@ export default function Signup() {
     e.preventDefault();
     try {
       const res = await api.post('/auth/register', { name, email, password });
-      const accessToken = res?.data?.accessToken || res?.data?.token;
-      if (accessToken) localStorage.setItem('accessToken', accessToken);
-      if (res?.data?.refreshToken) localStorage.setItem('refreshToken', res.data.refreshToken);
-      navigate('/');
+      if (res?.data?.user?.id || res?.data?.user?._id) {
+        // After signup, redirect to login as requested
+        navigate('/login');
+      } else {
+        navigate('/login');
+      }
     } catch (err) {
       alert('Signup failed, please try again.');
     }
