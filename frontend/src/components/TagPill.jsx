@@ -11,11 +11,29 @@ export default function TagPill({ tag, size = "md", showCount = false }) {
   return (
     <Link
       to={`/questions/tagged/${tag.name || tag}`}
-      className={`inline-flex items-center ${sizes[size]} rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors`}
+      className={`
+        inline-flex items-center gap-2 rounded-full
+        ${sizes[size]}
+        bg-white/40 backdrop-blur-md 
+        border border-white/30
+        shadow-sm hover:shadow-md
+        text-askit-text 
+        hover:bg-askit-red hover:text-white
+        transition-all duration-200
+      `}
     >
-      <span>{tag.name || tag}</span>
+      {/* Tag Text */}
+      <span className="font-medium">{tag.name || tag}</span>
+
+      {/* Optional Count Badge */}
       {showCount && tag.count && (
-        <span className="ml-2 text-xs bg-blue-100 px-2 py-0.5 rounded-full">
+        <span
+          className="
+            px-2 py-0.5 text-xs rounded-full 
+            bg-askit-red text-white font-semibold 
+            shadow-sm
+          "
+        >
           {tag.count}
         </span>
       )}

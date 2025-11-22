@@ -1,8 +1,13 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "../features/authSlice";
 
-export default configureStore({
+// Dummy reducer to prevent Redux warnings
+const dummyReducer = (state = {}) => state;
+
+export const store = configureStore({
   reducer: {
-    auth: authReducer,
+    dummy: dummyReducer,
+    // Add slices here as needed
   },
 });
+
+export default store;

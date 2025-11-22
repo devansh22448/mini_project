@@ -1,22 +1,24 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect } from "react";
 
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  // Force dark mode only
   useEffect(() => {
-    const root = window.document.documentElement;
-    root.classList.add('dark');
+    const root = document.documentElement;
+    root.classList.add("dark");
     try {
-      localStorage.setItem('theme', 'dark');
-    } catch (e) {
-      // ignore
-    }
+      localStorage.setItem("theme", "dark");
+    } catch {}
+    return () => {
+      root.classList.remove("dark");
+    };
   }, []);
 
-  const theme = 'dark';
-
-  return <ThemeContext.Provider value={{ theme }}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={{ theme: "dark" }}>
+      <div className="w-full min-h-screen overflow-x-hidden">{children}</div>
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {

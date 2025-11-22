@@ -1,118 +1,165 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import api from "../services/api";
+import toast from "react-hot-toast";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import GoogleSignInButton from "../components/GoogleSignInButton";
+import { loginUser } from "../firebase/auth";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const navigate = useNavigate();
+  // Default test credentials
+  const defaultEmail = "testuser@example.com";
+  const defaultPassword = "Test@1234";
 
-  const TEST_MODE = false;
+  const [email, setEmail] = useState(defaultEmail);
+  const [password, setPassword] = useState(defaultPassword);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
+
+    if (!email.trim() || !password.trim()) {
+      setError("Please fill in all fields");
+      return;
+    }
 
     try {
-      let res;
+      setLoading(true);
 
-      res = await api.post("/auth/login", { email, password });
+      // Firebase login (no backend)
+      const userCredential = await loginUser(email, password);
+      const user = userCredential.user;
 
-      // 🔐 Store user session data
-      const { accessToken, refreshToken, user } = res.data;
-      if (accessToken) localStorage.setItem("accessToken", accessToken);
-      if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
-      if (user) localStorage.setItem("user", JSON.stringify(user));
-      if (user?.id || user?._id) localStorage.setItem("userId", String(user.id || user._id));
+      // Store user in localStorage
+      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("userId", user.uid);
 
+      toast.success("Login successful!");
       navigate("/home");
     } catch (err) {
-      console.error("Login error:", err);
-      alert("⚠️ Login failed, please check console for details.");
+      const errorMsg = err.message || "Login failed. Please try again.";
+      setError(errorMsg);
+      toast.error(errorMsg);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-gradient-to-br from-[#FFF7F0] to-[#F9EFE4]">
+    <div className="min-h-screen flex flex-col md:flex-row bg-gradient-to-br from-askit-cream to-askit-dark-cream">
       {/* Left Section */}
-      <div className="flex-1 flex flex-col justify-center items-center bg-gradient-to-b from-[#D9534F] to-[#C13C38] text-white p-10 rounded-b-3xl md:rounded-none shadow-lg">
-        <h1 className="text-4xl font-extrabold mb-4 text-[#FFF7F0]">
-          Welcome Back to{" "}
-          <span className="text-white drop-shadow-md">AskIt</span>
-        </h1>
-        <p className="text-lg opacity-90 mb-6 text-center max-w-md text-[#FCEFEA]">
-          Share knowledge, ask questions, and grow with the community.
+      <div className="hidden md:flex flex-1 flex-col justify-center items-center bg-gradient-to-b from-askit-red to-red-600 text-white p-10 shadow-lg">
+        <h1 className="text-5xl font-extrabold mb-4">Welcome Back</h1>
+        <p className="text-lg opacity-90 mb-8 text-center max-w-md">
+          Share knowledge, ask questions, and grow with our community.
         </p>
-        <img
-          src="/src/assets/askit.jpg"
-          alt="AskIt Illustration"
-          className="w-64 md:w-80 drop-shadow-2xl rounded-2xl"
-        />
+        <div className="w-64 h-64 bg-white/10 rounded-2xl flex items-center justify-center">
+          <span className="text-6xl font-bold text-white/30">?</span>
+        </div>
       </div>
 
       {/* Right Section (Login Form) */}
-      <div className="flex-1 flex justify-center items-center p-10">
+      <div className="flex-1 flex justify-center items-center p-4 sm:p-6 md:p-10 min-h-screen md:min-h-auto">
         <form
           onSubmit={handleLogin}
-          className="bg-white/90 backdrop-blur-md shadow-xl rounded-2xl p-8 w-full max-w-md space-y-6 border border-[#F0E0D8]"
+          className="bg-white shadow-xl rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-6 border border-askit-dark-cream"
         >
-          <h2 className="text-3xl font-bold text-center text-[#2B2B2B]">
-            Sign In
-          </h2>
-          <p className="text-center text-[#777]">
-            Don’t have an account?{" "}
-            <Link
-              to="/register"
-              className="text-[#D9534F] font-semibold hover:underline"
-            >
-              Sign Up
-            </Link>
-          </p>
-
-          {/* Email Field */}
-          <div>
-            <label className="block text-sm font-semibold text-[#333] mb-2">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              className="w-full p-3 border border-[#E0D5C8] rounded-xl bg-[#F9F6F1] text-[#2B2B2B] focus:ring-2 focus:ring-[#D9534F] focus:outline-none transition"
-              required
-            />
+          <div className="text-center mb-8">
+            <h2 className="text-3xl sm:text-4xl font-bold text-askit-text mb-2">
+              Sign In
+            </h2>
+            <p className="text-askit-light-text text-sm">
+              Welcome back to AskIt
+            </p>
           </div>
 
-          {/* Password Field */}
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+
+          {/* Email */}
           <div>
-            <label className="block text-sm font-semibold text-[#333] mb-2">
+            <label className="block text-sm font-semibold text-askit-text mb-2">
+              Email Address
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-3.5 w-5 h-5 text-askit-light-text" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full pl-10 pr-4 py-3 border border-askit-dark-cream rounded-lg bg-askit-dark-cream text-askit-text placeholder-askit-light-text focus:ring-2 focus:ring-askit-red focus:outline-none transition text-sm sm:text-base"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Password */}
+          <div>
+            <label className="block text-sm font-semibold text-askit-text mb-2">
               Password
             </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="w-full p-3 border border-[#E0D5C8] rounded-xl bg-[#F9F6F1] text-[#2B2B2B] focus:ring-2 focus:ring-[#D9534F] focus:outline-none transition"
-              required
-            />
+            <div className="relative">
+              <Lock className="absolute left-3 top-3.5 w-5 h-5 text-askit-light-text" />
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full pl-10 pr-10 py-3 border border-askit-dark-cream rounded-lg bg-askit-dark-cream text-askit-text placeholder-askit-light-text focus:ring-2 focus:ring-askit-red focus:outline-none transition text-sm sm:text-base"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-3.5 text-askit-light-text hover:text-askit-text"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Submit Button */}
+          {/* Login Button */}
           <button
             type="submit"
-            className="w-full bg-[#D9534F] hover:bg-[#C13C38] text-white font-semibold py-3 rounded-xl shadow-lg transition-transform transform hover:scale-[1.02] focus:ring-2 focus:ring-[#D9534F] focus:ring-offset-2"
+            disabled={loading}
+            className="w-full bg-askit-red hover:bg-red-600 disabled:bg-gray-400 text-white font-semibold py-3 rounded-lg shadow-md transition-all transform hover:scale-105 disabled:scale-100 focus:ring-2 focus:ring-askit-red focus:ring-offset-2 text-sm sm:text-base"
           >
-            Login
+            {loading ? "Signing in..." : "Sign In"}
           </button>
 
-          {/* Test Mode Info */}
-          {TEST_MODE && (
-            <p className="text-center text-sm text-gray-600 mt-3">
-              🧪 <strong>Test Mode:</strong> Use <b>test@example.com</b> /{" "}
-              <b>password123</b>
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-4">
+            <div className="flex-1 h-px bg-askit-dark-cream"></div>
+            <span className="text-xs text-askit-light-text">OR</span>
+            <div className="flex-1 h-px bg-askit-dark-cream"></div>
+          </div>
+
+          <GoogleSignInButton />
+
+          {/* Footer */}
+          <div className="text-center pt-4 border-t border-askit-dark-cream">
+            <p className="text-askit-light-text text-sm">
+              Don't have an account?{" "}
+              <Link
+                to="/register"
+                className="text-askit-red font-semibold hover:text-red-600 transition"
+              >
+                Sign Up
+              </Link>
             </p>
-          )}
+          </div>
         </form>
       </div>
     </div>

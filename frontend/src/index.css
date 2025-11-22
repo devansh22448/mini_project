@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -14,17 +14,17 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: theme('colors.askit-dark-cream');
-  border-radius: theme('borderRadius.xl');
+  background: theme("colors.askit-dark-cream");
+  border-radius: theme("borderRadius.xl");
 }
 
 ::-webkit-scrollbar-thumb {
-  background: theme('colors.askit-red');
-  border-radius: theme('borderRadius.xl');
+  background: theme("colors.askit-red");
+  border-radius: theme("borderRadius.xl");
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: darken(theme('colors.askit-red'), 10%);
+  background: darken(theme("colors.askit-red"), 10%);
 }
 
 /* Chat bubble styles */
@@ -43,4 +43,18 @@ body {
 /* Question icon styles */
 .question-icon {
   @apply text-askit-red;
+}
+@keyframes fade-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide {
+  animation: fade-slide 0.15s ease-out;
 }

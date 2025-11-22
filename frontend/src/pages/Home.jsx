@@ -2,37 +2,39 @@ import React, { useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import Feed from '../components/Feed';
 import TrendingPanel from '../components/TrendingPanel';
+import { Flame } from 'lucide-react';
 
 export default function Home() {
-  // ✅ Extract search query from URL
+  // Extract search query from URL
   const { search } = useLocation();
   const params = new URLSearchParams(search);
   const q = params.get('q') || '';
 
-  // ✅ Define filter logic
-  const filter = q
-    ? (item) =>
-        item.title.toLowerCase().includes(q.toLowerCase()) ||
-        (item.tags || []).some((t) => t.toLowerCase().includes(q.toLowerCase()))
-    : null;
-
   const [trendingOpen, setTrendingOpen] = useState(false);
   const { tag } = useParams();
+
   return (
     <>
-      <div className="flex items-center justify-end">
+      {/* Header with Trending Button */}
+      <div className="flex items-center justify-between mb-6 px-4 sm:px-0">
+        <h1 className="text-2xl md:text-3xl font-bold text-askit-text">
+          {q ? `Search Results` : tag ? `Questions tagged: ${tag}` : 'Questions'}
+        </h1>
         <button
           onClick={() => setTrendingOpen(true)}
-          className="px-4 py-2 rounded-full bg-askit-red text-white text-sm font-medium hover:bg-red-600 transition-colors shadow-sm"
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-askit-red text-white text-sm font-medium hover:bg-red-600 transition-colors shadow-sm hover:shadow-md"
         >
-          Trending Questions
+          <Flame className="w-4 h-4" />
+          <span className="hidden sm:inline">Trending</span>
         </button>
       </div>
-      <div className="flex flex-col lg:flex-row gap-8 pt-2">
-        <main className="flex-1">
-          <Feed q={q} tag={tag || undefined} />
-        </main>
+
+      {/* Main Feed */}
+      <div className="px-4 sm:px-0">
+        <Feed q={q} tag={tag || undefined} />
       </div>
+
+      {/* Trending Panel Modal */}
       <TrendingPanel open={trendingOpen} onClose={() => setTrendingOpen(false)} />
     </>
   );
