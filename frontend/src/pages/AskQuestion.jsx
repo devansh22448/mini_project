@@ -4,7 +4,7 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { Tag, Send } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { addQuestion } from "../firebase/firestore";
+import { addQuestion } from "../firebase.js/firestore";
 import { toast } from "react-hot-toast";
 
 export default function AskQuestion() {
@@ -39,7 +39,7 @@ export default function AskQuestion() {
       );
 
       toast.success("Question posted successfully!");
-      navigate(`/question/${question.id}`);
+      navigate(`/questions/${question.id}`);
     } catch (error) {
       console.error(error);
       toast.error("Failed to post question");
@@ -54,19 +54,19 @@ export default function AskQuestion() {
     .filter((t) => t.length > 0);
 
   return (
-    <div className="w-full px-4 sm:px-6 md:px-8 py-8 mx-auto max-w-4xl">
-      <div className="bg-white shadow-subtle rounded-2xl p-6 md:p-8 border border-askit-dark-cream">
-        <h1 className="text-3xl font-bold text-askit-text mb-2 text-center">
+    <div className="w-full px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 md:py-8 mx-auto max-w-4xl">
+      <div className="bg-white shadow-subtle rounded-2xl p-4 sm:p-6 md:p-8 border border-askit-dark-cream">
+        <h1 className="text-2xl sm:text-3xl font-bold text-askit-text mb-2 text-center">
           Ask a Question
         </h1>
-        <p className="text-askit-light-text text-center mb-8">
+        <p className="text-sm sm:text-base text-askit-light-text text-center mb-6 sm:mb-8">
           Clearly describe your question to get the best answers.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Title */}
           <div>
-            <label className="font-semibold text-askit-text mb-2 block">
+            <label className="font-semibold text-sm sm:text-base text-askit-text mb-2 block">
               Question Title *
             </label>
             <input
@@ -74,30 +74,52 @@ export default function AskQuestion() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. How do I use Firebase with React?"
-              className="w-full p-4 rounded-xl border bg-askit-dark-cream"
+              className="w-full p-3 sm:p-4 rounded-xl border bg-askit-dark-cream text-sm sm:text-base"
             />
           </div>
 
           {/* Body Input */}
           <div>
-            <label className="font-semibold text-askit-text mb-2 block">
+            <label className="font-semibold text-sm sm:text-base text-askit-text mb-2 block">
               Description *
             </label>
-            <ReactQuill
-              theme="snow"
-              value={body}
-              onChange={setBody}
-              placeholder="Explain your question in detail..."
-              modules={{
-                toolbar: [
-                  ["bold", "italic", "underline"],
-                  [{ list: "ordered" }, { list: "bullet" }],
-                  ["link"],
-                  ["clean"],
-                ],
-              }}
-              style={{ minHeight: "200px" }}
-            />
+            <div className="text-sm sm:text-base">
+              <style>{`
+                .ql-container {
+                  font-size: inherit;
+                }
+                .ql-toolbar {
+                  border-radius: 0.75rem 0.75rem 0 0;
+                }
+                .ql-container {
+                  border-radius: 0 0 0.75rem 0.75rem;
+                }
+                @media (max-width: 640px) {
+                  .ql-toolbar .ql-formats {
+                    margin-right: 4px;
+                  }
+                  .ql-toolbar button {
+                    width: 28px;
+                    height: 28px;
+                  }
+                }
+              `}</style>
+              <ReactQuill
+                theme="snow"
+                value={body}
+                onChange={setBody}
+                placeholder="Explain your question in detail..."
+                modules={{
+                  toolbar: [
+                    ["bold", "italic", "underline"],
+                    [{ list: "ordered" }, { list: "bullet" }],
+                    ["link"],
+                    ["clean"],
+                  ],
+                }}
+                style={{ minHeight: "180px", fontSize: "inherit" }}
+              />
+            </div>
           </div>
 
           {/* Tags */}
@@ -111,7 +133,7 @@ export default function AskQuestion() {
               value={tags}
               onChange={(e) => setTags(e.target.value)}
               placeholder="e.g. react, firebase, api"
-              className="w-full p-4 border rounded-xl bg-askit-dark-cream"
+              className="w-full p-3 sm:p-4 border rounded-xl bg-askit-dark-cream text-sm sm:text-base"
             />
 
             {tagList.length > 0 && (
@@ -133,9 +155,9 @@ export default function AskQuestion() {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 bg-askit-red hover:bg-red-600 text-white font-semibold px-8 py-3 rounded-xl"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-askit-red hover:bg-red-600 text-white font-semibold px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl text-sm sm:text-base transition"
             >
-              <Send className="w-5 h-5" />
+              <Send className="w-4 h-4 sm:w-5 sm:h-5" />
               {loading ? "Posting..." : "Post Question"}
             </button>
           </div>

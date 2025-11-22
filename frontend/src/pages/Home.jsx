@@ -16,13 +16,13 @@ export default function Home() {
   return (
     <>
       {/* Header with Trending Button */}
-      <div className="flex items-center justify-between mb-6 px-4 sm:px-0">
-        <h1 className="text-2xl md:text-3xl font-bold text-askit-text">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 mb-4 sm:mb-6 px-2 sm:px-0">
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-askit-text break-words">
           {q ? `Search Results` : tag ? `Questions tagged: ${tag}` : 'Questions'}
         </h1>
         <button
           onClick={() => setTrendingOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-full bg-askit-red text-white text-sm font-medium hover:bg-red-600 transition-colors shadow-sm hover:shadow-md"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-askit-red text-white text-sm font-medium hover:bg-red-600 transition-colors shadow-sm hover:shadow-md"
         >
           <Flame className="w-4 h-4" />
           <span className="hidden sm:inline">Trending</span>
@@ -30,7 +30,7 @@ export default function Home() {
       </div>
 
       {/* Main Feed */}
-      <div className="px-4 sm:px-0">
+      <div className="px-2 sm:px-0">
         <Feed q={q} tag={tag || undefined} />
       </div>
 

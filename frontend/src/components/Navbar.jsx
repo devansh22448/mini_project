@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Home,
@@ -11,17 +11,44 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { signOutUser } from "../firebase.js/auth";
 import NotificationMenu from "./NotificationMenu";
 import Logo from "./ui/Logo";
 
-export default function Navbar() {
-  const logged = Boolean(localStorage.getItem("accessToken"));
-  const user = logged ? JSON.parse(localStorage.getItem("user") || "{}") : null;
+export default function Navbar({ user: userProp }) {
+  const { currentUser } = useAuth();
+  const user = userProp || currentUser;
+  const logged = Boolean(user);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isMobileMenu, setIsMobileMenu] = useState(false);
   const [search, setSearch] = useState("");
   const [typingTimer, setTypingTimer] = useState(null);
+
+  // Close mobile menu when clicking outside or on route change
+  useEffect(() => {
+    if (!isMobileMenu) return;
+    
+    const handleClickOutside = (event) => {
+      const nav = event.target.closest('nav');
+      if (!nav) {
+        setIsMobileMenu(false);
+      }
+    };
+    
+    const handleRouteChange = () => {
+      setIsMobileMenu(false);
+    };
+    
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('popstate', handleRouteChange);
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('popstate', handleRouteChange);
+    };
+  }, [isMobileMenu]);
 
   const navigate = useNavigate();
 
@@ -131,7 +158,7 @@ export default function Navbar() {
               >
                 <Bell className="w-5 h-5 text-gray-700" />
               </button>
-              <NotificationMenu open={isNotifOpen} />
+              <NotificationMenu open={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
             </div>
           )}
 
@@ -143,8 +170,8 @@ export default function Navbar() {
                 className="flex items-center space-x-2"
               >
                 <img
-                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=John"
-                  alt="Profile"
+                  src={user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.displayName || user?.email || "User"}`}
+                  alt={user?.displayName || "Profile"}
                   className="w-8 h-8 rounded-full border"
                 />
                 <ChevronDown className="h-4 w-4 text-gray-600" />
@@ -166,9 +193,14 @@ export default function Navbar() {
                       Settings
                     </Link>
                     <button
-                      onClick={() => {
-                        localStorage.clear();
-                        window.location.href = "/login";
+                      onClick={async () => {
+                        try {
+                          await signOutUser();
+                          window.location.href = "/";
+                        } catch (err) {
+                          console.error("Sign out error:", err);
+                          window.location.href = "/";
+                        }
                       }}
                       className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-50"
                     >
@@ -211,7 +243,7 @@ export default function Navbar() {
 
       {/* MOBILE MENU */}
       {logged && isMobileMenu && (
-        <div className="md:hidden bg-white border-t border-gray-200 shadow-sm px-4 pb-4 pt-2">
+        <div className="md:hidden bg-white border-t border-gray-200 shadow-lg px-4 pb-4 pt-3 animate-fade-slide">
           {/* Mobile Search */}
           <div className="flex items-center w-full bg-gray-100 rounded-full px-3 py-2 mb-4">
             <Search className="h-4 w-4 text-gray-500" />
@@ -229,7 +261,8 @@ export default function Navbar() {
           <div className="flex flex-col space-y-2 text-gray-700 text-sm">
             <Link
               to="/"
-              className="flex items-center space-x-2 py-2 hover:bg-gray-50 rounded-md"
+              onClick={() => setIsMobileMenu(false)}
+              className="flex items-center space-x-2 py-2.5 hover:bg-gray-50 rounded-md px-2 transition"
             >
               <Home className="h-4 w-4" />
               <span>Home</span>
@@ -237,7 +270,8 @@ export default function Navbar() {
 
             <Link
               to="/following"
-              className="flex items-center space-x-2 py-2 hover:bg-gray-50 rounded-md"
+              onClick={() => setIsMobileMenu(false)}
+              className="flex items-center space-x-2 py-2.5 hover:bg-gray-50 rounded-md px-2 transition"
             >
               <Users className="h-4 w-4" />
               <span>Following</span>
@@ -245,7 +279,8 @@ export default function Navbar() {
 
             <Link
               to="/my-questions"
-              className="flex items-center space-x-2 py-2 hover:bg-gray-50 rounded-md"
+              onClick={() => setIsMobileMenu(false)}
+              className="flex items-center space-x-2 py-2.5 hover:bg-gray-50 rounded-md px-2 transition"
             >
               <HelpCircle className="h-4 w-4" />
               <span>My Questions</span>
@@ -253,30 +288,56 @@ export default function Navbar() {
 
             <Link
               to="/tags"
-              className="flex items-center space-x-2 py-2 hover:bg-gray-50 rounded-md"
+              onClick={() => setIsMobileMenu(false)}
+              className="flex items-center space-x-2 py-2.5 hover:bg-gray-50 rounded-md px-2 transition"
             >
               <Tag className="h-4 w-4" />
               <span>Tags</span>
             </Link>
 
+            <Link
+              to="/ask"
+              onClick={() => setIsMobileMenu(false)}
+              className="flex items-center space-x-2 py-2.5 bg-askit-red text-white rounded-md px-2 hover:bg-red-600 transition mt-2"
+            >
+              <HelpCircle className="h-4 w-4" />
+              <span>Ask Question</span>
+            </Link>
+
             {/* Mobile Profile */}
             <Link
               to="/profile/me"
-              className="flex items-center space-x-2 py-2 hover:bg-gray-50 rounded-md"
+              onClick={() => setIsMobileMenu(false)}
+              className="flex items-center space-x-2 py-2.5 hover:bg-gray-50 rounded-md px-2 transition"
             >
               <img
-                src="https://api.dicebear.com/7.x/avataaars/svg?seed=John"
+                src={user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.displayName || user?.email || "User"}`}
+                alt={user?.displayName || "Profile"}
                 className="w-6 h-6 rounded-full border"
               />
               <span>Profile</span>
             </Link>
 
+            <Link
+              to="/settings"
+              onClick={() => setIsMobileMenu(false)}
+              className="flex items-center space-x-2 py-2.5 hover:bg-gray-50 rounded-md px-2 transition"
+            >
+              <span>Settings</span>
+            </Link>
+
             <button
-              onClick={() => {
-                localStorage.clear();
-                window.location.href = "/login";
+              onClick={async () => {
+                setIsMobileMenu(false);
+                try {
+                  await signOutUser();
+                  window.location.href = "/";
+                } catch (err) {
+                  console.error("Sign out error:", err);
+                  window.location.href = "/";
+                }
               }}
-              className="text-left py-2 hover:bg-gray-50 rounded-md flex items-center space-x-2"
+              className="text-left py-2.5 hover:bg-gray-50 rounded-md flex items-center space-x-2 px-2 transition text-red-600"
             >
               <span>Sign out</span>
             </button>

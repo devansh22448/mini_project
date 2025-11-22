@@ -10,6 +10,8 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";  // Fixed import path
 import { Toaster } from "react-hot-toast";
 import "./index.css";
+// Import auto-seed utility (exposes window.seedDatabase)
+import "./utils/autoSeed";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

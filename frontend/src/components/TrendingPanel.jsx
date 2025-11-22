@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { X, ArrowUp } from "lucide-react";
-import api from "../services/api";
+import { getQuestions } from "../firebase.js/firestore";
 import { Link } from "react-router-dom";
 
 export default function TrendingPanel({ open, onClose }) {
@@ -11,13 +11,11 @@ export default function TrendingPanel({ open, onClose }) {
 
     let cancel = false;
 
-    api
-      .get("/questions")
-      .then((res) => {
+    getQuestions()
+      .then((questions) => {
         if (cancel) return;
-        const qs = Array.isArray(res.data.questions) ? res.data.questions : [];
 
-        const sorted = qs
+        const sorted = questions
           .slice()
           .sort(
             (a, b) =>
@@ -27,7 +25,9 @@ export default function TrendingPanel({ open, onClose }) {
 
         setItems(sorted.slice(0, 15));
       })
-      .catch(() => {});
+      .catch((error) => {
+        console.error("Error loading trending questions:", error);
+      });
 
     return () => {
       cancel = true;
@@ -58,21 +58,22 @@ export default function TrendingPanel({ open, onClose }) {
         flex flex-col`}
       >
         {/* --- Header --- */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/40 bg-white/50">
-          <h3 className="text-lg font-semibold text-gray-800">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-white/40 bg-white/50">
+          <h3 className="text-base sm:text-lg font-semibold text-gray-800">
             🔥 Trending Questions
           </h3>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-gray-200 transition"
+            className="p-2 rounded-full hover:bg-gray-200 transition min-w-[44px] min-h-[44px] flex items-center justify-center"
+            aria-label="Close panel"
           >
             <X className="w-5 h-5 text-gray-600" />
           </button>
         </div>
 
         {/* --- Content --- */}
-        <div className="p-4 space-y-4 overflow-y-auto flex-1">
+        <div className="p-3 sm:p-4 space-y-3 sm:space-y-4 overflow-y-auto flex-1">
           {items.map((q) => {
             const votes = Array.isArray(q.upvotes) ? q.upvotes.length : 0;
 
@@ -80,14 +81,15 @@ export default function TrendingPanel({ open, onClose }) {
               <Link
                 to={`/questions/${q._id || q.id}`}
                 key={q._id || q.id}
-                className="block p-4 rounded-xl bg-white hover:bg-gray-50 border shadow-md hover:shadow-lg transition-all"
+                onClick={onClose}
+                className="block p-3 sm:p-4 rounded-xl bg-white hover:bg-gray-50 border shadow-md hover:shadow-lg transition-all"
               >
-                <div className="text-sm font-semibold text-gray-800 leading-snug">
+                <div className="text-xs sm:text-sm font-semibold text-gray-800 leading-snug break-words">
                   {q.title}
                 </div>
 
                 <div className="flex items-center gap-1 mt-2 text-gray-600 text-xs">
-                  <ArrowUp className="w-4 h-4" />
+                  <ArrowUp className="w-3 h-3 sm:w-4 sm:h-4" />
                   {votes} votes
                 </div>
               </Link>

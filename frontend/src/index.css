@@ -8,23 +8,35 @@ body {
   @apply font-sans bg-askit-cream text-askit-text;
 }
 
-/* Custom scrollbar for a cleaner look */
+/* Hide scrollbar but keep functionality */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 0px;
+  height: 0px;
+  background: transparent;
+  display: none;
 }
 
-::-webkit-scrollbar-track {
-  background: theme("colors.askit-dark-cream");
-  border-radius: theme("borderRadius.xl");
+/* Hide scrollbar for all browsers */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
 }
 
-::-webkit-scrollbar-thumb {
-  background: theme("colors.askit-red");
-  border-radius: theme("borderRadius.xl");
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+  width: 0;
+  height: 0;
+  background: transparent;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: darken(theme("colors.askit-red"), 10%);
+/* Utility class for hiding scrollbar on specific elements */
+.scrollbar-hide {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 /* Chat bubble styles */
@@ -57,4 +69,34 @@ body {
 
 .animate-fade-slide {
   animation: fade-slide 0.15s ease-out;
+}
+
+/* Mobile-specific improvements */
+@media (max-width: 640px) {
+  /* Ensure touch targets are at least 44x44px */
+  button, a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Better text wrapping */
+  h1, h2, h3 {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  
+  /* Prevent horizontal scroll */
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Improve focus states for accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid theme("colors.askit-red");
+  outline-offset: 2px;
 }
